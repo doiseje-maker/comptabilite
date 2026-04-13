@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ComptaCoach — Apprends la compta simplement</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ===================== VARIABLES ===================== */
+:root {
+  --bg: #FAF8F5;
+  --bg-card: #FFFFFF;
+  --bg-alt: #F0EDE8;
+  --text: #1A1A1A;
+  --text-muted: #6B6560;
+  --accent: #2D5A27;
+  --accent-light: #E8F0E6;
+  --accent-hover: #3D7A34;
+  --danger: #C0392B;
+  --danger-light: #FDECEA;
+  --warn: #D4920B;
+  --warn-light: #FFF8E7;
+  --success: #2D5A27;
+  --success-light: #E8F0E6;
+  --border: #E0DCD6;
+  --shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 12px rgba(0,0,0,.04);
+  --shadow-lg: 0 4px 16px rgba(0,0,0,.08), 0 8px 32px rgba(0,0,0,.06);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --font-display: 'DM Serif Display', Georgia, serif;
+  --font-body: 'DM Sans', -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --nav-w: 260px;
+  --header-h: 64px;
+}
+
+/* ===================== RESET ===================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  min-height: 100vh;
+}
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+a { color: var(--accent); text-decoration: none; }
+
+/* ===================== HEADER ===================== */
+.header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: var(--header-h);
+  background: rgba(250,248,245,.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 24px;
+}
+.header-brand {
+  font-family: var(--font-display);
+  font-size: 1.35rem; color: var(--accent);
+  display: flex; align-items: center; gap: 10px;
+}
+.header-brand .icon { font-size: 1.5rem; }
+.header-sub { font-size: .75rem; color: var(--text-muted); font-weight: 500; margin-left: 12px; letter-spacing: .02em; }
+.burger {
+  display: none; margin-left: auto; width: 40px; height: 40px;
+  border-radius: 8px; align-items: center; justify-content: center;
+  font-size: 1.4rem; color: var(--text);
+}
+.burger:hover { background: var(--bg-alt); }
+
+/* ===================== SIDEBAR ===================== */
+.sidebar {
+  position: fixed; top: var(--header-h); left: 0; bottom: 0;
+  width: var(--nav-w); background: var(--bg);
+  border-right: 1px solid var(--border);
+  overflow-y: auto; z-index: 90;
+  padding: 20px 0;
+  transition: transform .3s ease;
+}
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.nav-section-label {
+  font-size: .65rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--text-muted); padding: 16px 20px 6px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 20px; font-size: .88rem; font-weight: 500;
+  color: var(--text-muted); border-right: 3px solid transparent;
+  transition: all .15s ease; cursor: pointer;
+}
+.nav-item:hover { color: var(--text); background: var(--bg-alt); }
+.nav-item.active {
+  color: var(--accent); background: var(--accent-light);
+  border-right-color: var(--accent); font-weight: 600;
+}
+.nav-item .ni { font-size: 1.1rem; width: 24px; text-align: center; }
+.nav-item .check { margin-left: auto; font-size: .8rem; opacity: 0; transition: opacity .2s; }
+.nav-item.done .check { opacity: 1; color: var(--success); }
+
+.nav-progress {
+  margin: 16px 20px; padding: 14px; background: var(--bg-alt);
+  border-radius: var(--radius-sm);
+}
+.nav-progress-label { font-size: .72rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+.nav-progress-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.nav-progress-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width .4s ease; }
+.nav-progress-pct { font-size: .7rem; color: var(--text-muted); margin-top: 4px; text-align: right; }
+
+/* ===================== MAIN ===================== */
+.main {
+  margin-left: var(--nav-w);
+  margin-top: var(--header-h);
+  min-height: calc(100vh - var(--header-h));
+  padding: 32px 40px 80px;
+  max-width: 900px;
+}
+
+/* ===================== SECTIONS ===================== */
+.section { display: none; animation: fadeUp .35s ease; }
+.section.active { display: block; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: 2rem; margin-bottom: 8px; color: var(--text);
+}
+.section-subtitle { color: var(--text-muted); font-size: .95rem; margin-bottom: 32px; }
+
+/* ===================== CARDS ===================== */
+.card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px;
+  margin-bottom: 20px; box-shadow: var(--shadow);
+  transition: box-shadow .2s;
+}
+.card:hover { box-shadow: var(--shadow-lg); }
+.card-title {
+  font-family: var(--font-display);
+  font-size: 1.25rem; margin-bottom: 10px;
+}
+.card-icon { font-size: 1.6rem; margin-bottom: 8px; }
+
+.info-box {
+  padding: 16px 18px; border-radius: var(--radius-sm);
+  margin: 12px 0; font-size: .88rem; line-height: 1.6;
+}
+.info-box.tip { background: var(--accent-light); border-left: 3px solid var(--accent); }
+.info-box.warn { background: var(--warn-light); border-left: 3px solid var(--warn); }
+.info-box.error { background: var(--danger-light); border-left: 3px solid var(--danger); }
+
+.tag {
+  display: inline-block; padding: 3px 10px; border-radius: 20px;
+  font-size: .72rem; font-weight: 600; letter-spacing: .02em;
+}
+.tag.green { background: var(--accent-light); color: var(--accent); }
+.tag.red { background: var(--danger-light); color: var(--danger); }
+.tag.yellow { background: var(--warn-light); color: var(--warn); }
+
+/* ===================== ECRITURES ===================== */
+.ecriture-table {
+  width: 100%; border-collapse: collapse; margin: 12px 0;
+  font-size: .85rem;
+}
+.ecriture-table th {
+  text-align: left; font-size: .72rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .06em;
+  color: var(--text-muted); padding: 8px 12px;
+  border-bottom: 2px solid var(--border);
+}
+.ecriture-table td {
+  padding: 8px 12px; border-bottom: 1px solid var(--border);
+}
+.ecriture-table .debit { color: var(--accent); font-weight: 600; }
+.ecriture-table .credit { color: var(--danger); font-weight: 600; }
+
+/* ===================== BUTTONS ===================== */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 20px; border-radius: var(--radius-sm);
+  font-size: .88rem; font-weight: 600; transition: all .15s ease;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+.btn-outline { border: 1.5px solid var(--border); color: var(--text); }
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+.btn-sm { padding: 7px 14px; font-size: .8rem; }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { background: #a93226; }
+
+/* ===================== QUIZ ===================== */
+.quiz-option {
+  display: block; width: 100%; text-align: left;
+  padding: 14px 18px; border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); margin-bottom: 10px;
+  font-size: .9rem; transition: all .15s ease; background: var(--bg-card);
+}
+.quiz-option:hover:not(.selected):not(.correct):not(.wrong) {
+  border-color: var(--accent); background: var(--accent-light);
+}
+.quiz-option.correct { border-color: var(--success); background: var(--success-light); }
+.quiz-option.wrong { border-color: var(--danger); background: var(--danger-light); }
+.quiz-option.selected { border-color: var(--accent); }
+.quiz-counter { font-size: .8rem; color: var(--text-muted); margin-bottom: 12px; }
+.quiz-explanation {
+  margin-top: 12px; padding: 14px; background: var(--bg-alt);
+  border-radius: var(--radius-sm); font-size: .88rem; line-height: 1.6;
+}
+.quiz-score {
+  text-align: center; padding: 40px 20px;
+}
+.quiz-score .big { font-family: var(--font-display); font-size: 3rem; color: var(--accent); }
+
+/* ===================== GLOSSARY ===================== */
+.glossary-search {
+  width: 100%; padding: 12px 16px; border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); font-size: .9rem;
+  margin-bottom: 20px; background: var(--bg-card);
+  font-family: var(--font-body);
+}
+.glossary-search:focus { outline: none; border-color: var(--accent); }
+.glossary-item { padding: 14px 0; border-bottom: 1px solid var(--border); }
+.glossary-term { font-weight: 700; font-size: .95rem; }
+.glossary-def { color: var(--text-muted); font-size: .88rem; margin-top: 4px; }
+
+/* ===================== DASHBOARD ===================== */
+.dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 28px; }
+.dash-stat {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px; text-align: center;
+  box-shadow: var(--shadow);
+}
+.dash-stat .num { font-family: var(--font-display); font-size: 2rem; color: var(--accent); }
+.dash-stat .label { font-size: .78rem; color: var(--text-muted); margin-top: 4px; }
+.dash-modules { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-top: 20px; }
+.dash-module {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px; text-align: center;
+  cursor: pointer; transition: all .2s; box-shadow: var(--shadow);
+}
+.dash-module:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.dash-module .dm-icon { font-size: 1.8rem; margin-bottom: 8px; }
+.dash-module .dm-label { font-size: .82rem; font-weight: 600; }
+.dash-module.completed { border-color: var(--accent); }
+.dash-module.completed::after { content: "✓"; color: var(--accent); font-weight: 700; font-size: .7rem; }
+
+/* ===================== SIMULATOR ===================== */
+.sim-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin: 16px 0; }
+.sim-box {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 16px; text-align: center;
+}
+.sim-box .sim-label { font-size: .72rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
+.sim-box .sim-val { font-family: var(--font-mono); font-size: 1.3rem; font-weight: 600; margin-top: 6px; }
+.sim-box .sim-val.pos { color: var(--accent); }
+.sim-box .sim-val.neg { color: var(--danger); }
+
+/* ===================== FLASHCARDS ===================== */
+.flashcard {
+  perspective: 1000px; cursor: pointer; margin: 20px auto;
+  max-width: 400px; height: 220px;
+}
+.flashcard-inner {
+  position: relative; width: 100%; height: 100%;
+  transition: transform .5s; transform-style: preserve-3d;
+}
+.flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+.flashcard-front, .flashcard-back {
+  position: absolute; inset: 0; backface-visibility: hidden;
+  border: 1.5px solid var(--border); border-radius: var(--radius);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 24px; text-align: center; background: var(--bg-card);
+  box-shadow: var(--shadow);
+}
+.flashcard-back { transform: rotateY(180deg); background: var(--accent-light); }
+.flashcard-label { font-size: .7rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: .06em; margin-bottom: 10px; }
+.flashcard-text { font-size: 1.05rem; font-weight: 600; line-height: 1.5; }
+
+/* ===================== FOOTER ===================== */
+.footer {
+  margin-left: var(--nav-w); padding: 24px 40px;
+  border-top: 1px solid var(--border); text-align: center;
+  font-size: .75rem; color: var(--text-muted);
+}
+
+/* ===================== RESPONSIVE ===================== */
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); width: 280px; background: var(--bg); z-index: 200; }
+  .sidebar.open { transform: translateX(0); }
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.3); z-index: 150; }
+  .overlay.show { display: block; }
+  .burger { display: flex; }
+  .main { margin-left: 0; padding: 24px 18px 80px; }
+  .footer { margin-left: 0; padding: 20px 18px; }
+  .header-sub { display: none; }
+  .sim-row { grid-template-columns: 1fr; }
+  .dash-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* ===================== MISC ===================== */
+.mt-16 { margin-top: 16px; }
+.mt-24 { margin-top: 24px; }
+.mb-12 { margin-bottom: 12px; }
+.mb-24 { margin-bottom: 24px; }
+.flex-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.text-muted { color: var(--text-muted); }
+.text-sm { font-size: .85rem; }
+hr.sep { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+</style>
+</head>
+<body>
+
+<!-- ===================== HEADER ===================== -->
+<header class="header">
+  <div class="header-brand">
+    <span class="icon">📗</span> ComptaCoach
+  </div>
+  <span class="header-sub">Apprends les bases de la compta simplement</span>
+  <button class="burger" onclick="toggleSidebar()" aria-label="Menu">☰</button>
+</header>
+
+<!-- ===================== OVERLAY MOBILE ===================== -->
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- ===================== SIDEBAR ===================== -->
+<nav class="sidebar" id="sidebar">
+  <div class="nav-progress">
+    <div class="nav-progress-label">Progression globale</div>
+    <div class="nav-progress-bar"><div class="nav-progress-fill" id="globalProgressFill" style="width:0%"></div></div>
+    <div class="nav-progress-pct" id="globalProgressPct">0 %</div>
+  </div>
+
+  <div class="nav-section-label">Navigation</div>
+  <div class="nav-item active" data-section="accueil"><span class="ni">🏠</span> Accueil <span class="check">✓</span></div>
+
+  <div class="nav-section-label">Apprendre</div>
+  <div class="nav-item" data-section="bases"><span class="ni">📖</span> Les bases <span class="check">✓</span></div>
+  <div class="nav-item" data-section="concepts"><span class="ni">💡</span> Grands concepts <span class="check">✓</span></div>
+  <div class="nav-item" data-section="debitcredit"><span class="ni">⚖️</span> Débit / Crédit <span class="check">✓</span></div>
+  <div class="nav-item" data-section="ecritures"><span class="ni">✍️</span> Écritures comptables <span class="check">✓</span></div>
+
+  <div class="nav-section-label">Pratiquer</div>
+  <div class="nav-item" data-section="quiz"><span class="ni">❓</span> Quiz <span class="check">✓</span></div>
+  <div class="nav-item" data-section="cas"><span class="ni">🎯</span> Cas pratiques <span class="check">✓</span></div>
+  <div class="nav-item" data-section="revision"><span class="ni">🔁</span> Révision rapide <span class="check">✓</span></div>
+
+  <div class="nav-section-label">Outils</div>
+  <div class="nav-item" data-section="simulateur"><span class="ni">📊</span> Simulateur <span class="check">✓</span></div>
+  <div class="nav-item" data-section="glossaire"><span class="ni">📚</span> Glossaire <span class="check">✓</span></div>
+
+  <div style="padding:20px">
+    <button class="btn btn-outline btn-sm" style="width:100%" onclick="resetProgress()">↻ Réinitialiser</button>
+  </div>
+</nav>
+
+<!-- ===================== MAIN CONTENT ===================== -->
+<main class="main" id="mainContent">
+
+<!-- ========== ACCUEIL ========== -->
+<div class="section active" id="sec-accueil">
+  <h1 class="section-title">Bienvenue sur ComptaCoach</h1>
+  <p class="section-subtitle">Ton mini coach de comptabilité pour débutant. Apprends pas à pas, à ton rythme.</p>
+
+  <div class="dash-grid" id="dashStats">
+    <div class="dash-stat"><div class="num" id="statProgress">0%</div><div class="label">Progression</div></div>
+    <div class="dash-stat"><div class="num" id="statQuiz">—</div><div class="label">Dernier quiz</div></div>
+    <div class="dash-stat"><div class="num" id="statModules">0/8</div><div class="label">Modules terminés</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-icon">💡</div>
+    <div class="card-title">Notion du jour</div>
+    <p id="notionDuJour" class="text-sm" style="line-height:1.7"></p>
+  </div>
+
+  <h3 style="font-size:1rem; margin-bottom:12px;">Accès rapide aux modules</h3>
+  <div class="dash-modules" id="dashModules"></div>
+</div>
+
+<!-- ========== LES BASES ========== -->
+<div class="section" id="sec-bases">
+  <h1 class="section-title">Les bases de la comptabilité</h1>
+  <p class="section-subtitle">Comprends les fondamentaux en quelques minutes.</p>
+
+  <div class="card">
+    <div class="card-title">📌 Qu'est-ce que la comptabilité ?</div>
+    <p>C'est simplement <strong>le système qui enregistre toutes les opérations financières</strong> d'une entreprise : ce qui rentre, ce qui sort, ce qu'on possède et ce qu'on doit.</p>
+    <div class="info-box tip">Imagine un journal de bord financier où chaque mouvement d'argent est noté de façon organisée.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">💰 CA, Charges, Bénéfice, Trésorerie</div>
+    <p><strong>Chiffre d'affaires (CA)</strong> : tout l'argent que tu factures à tes clients.<br>
+    <strong>Charges</strong> : tout ce que tu dépenses pour faire tourner ta boîte (loyer, salaires, matériel…).<br>
+    <strong>Bénéfice</strong> : ce qui reste quand tu soustrais tes charges de ton CA.<br>
+    <strong>Trésorerie</strong> : l'argent réellement disponible sur ton compte bancaire à un instant T.</p>
+    <div class="info-box warn">⚠️ Bénéfice ≠ Trésorerie ! Tu peux être rentable sur le papier mais avoir un compte en banque vide (ex : tes clients ne t'ont pas encore payé).</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🧾 TVA collectée vs TVA déductible</div>
+    <p><strong>TVA collectée</strong> : la TVA que tu fais payer à tes clients (tu la collectes pour l'État).<br>
+    <strong>TVA déductible</strong> : la TVA que tu as payée sur tes achats (tu peux la récupérer).<br><br>
+    <strong>TVA à reverser = TVA collectée − TVA déductible</strong></p>
+    <div class="info-box tip">Si tu collectes 2 000 € de TVA et que tu en as payé 800 €, tu reverses 1 200 € à l'État.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📊 Compte de résultat vs Bilan</div>
+    <p><strong>Compte de résultat</strong> : un film de l'année. Il montre les produits (revenus) et les charges sur une période. Résultat : bénéfice ou perte.<br><br>
+    <strong>Bilan</strong> : une photo à un instant T. Il montre ce que l'entreprise possède (actif) et ce qu'elle doit (passif).</p>
+    <div class="info-box tip">Le compte de résultat dit « Comment on a performé cette année ? ». Le bilan dit « Où en est-on aujourd'hui ? ».</div>
+  </div>
+
+  <div class="flex-between mt-24">
+    <span></span>
+    <button class="btn btn-primary" onclick="markDone('bases'); goTo('concepts')">Suivant →</button>
+  </div>
+</div>
+
+<!-- ========== GRANDS CONCEPTS ========== -->
+<div class="section" id="sec-concepts">
+  <h1 class="section-title">Les grands concepts</h1>
+  <p class="section-subtitle">9 notions clés à maîtriser, avec exemples et pièges à éviter.</p>
+  <div id="conceptCards"></div>
+  <div class="flex-between mt-24">
+    <button class="btn btn-outline" onclick="goTo('bases')">← Précédent</button>
+    <button class="btn btn-primary" onclick="markDone('concepts'); goTo('debitcredit')">Suivant →</button>
+  </div>
+</div>
+
+<!-- ========== DÉBIT / CRÉDIT ========== -->
+<div class="section" id="sec-debitcredit">
+  <h1 class="section-title">Débit / Crédit</h1>
+  <p class="section-subtitle">La logique qui fait peur à tout le monde… mais qui est en réalité très simple.</p>
+
+  <div class="card">
+    <div class="card-title">🧠 Le principe de base</div>
+    <p>En comptabilité, chaque opération touche au moins <strong>deux comptes</strong>. C'est la « partie double » :</p>
+    <ul style="margin:12px 0 0 20px; line-height:2">
+      <li><strong>Débit</strong> = ce qui entre dans un compte (ou une augmentation d'actif / charge)</li>
+      <li><strong>Crédit</strong> = ce qui sort d'un compte (ou une augmentation de passif / produit)</li>
+    </ul>
+    <div class="info-box tip">
+      <strong>Astuce mnémotechnique :</strong><br>
+      Pense à ta boîte aux lettres 📬 :<br>
+      • <strong>Débit</strong> = « ce que je Détiens, ce que je Dépense » → le courrier qui arrive<br>
+      • <strong>Crédit</strong> = « Ce que je dois, ce que je Crée comme revenu » → le courrier qui part
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📝 Exemples concrets</div>
+    <table class="ecriture-table">
+      <tr><th>Opération</th><th>Débit</th><th>Crédit</th></tr>
+      <tr><td>Tu reçois 500 € d'un client</td><td class="debit">Banque +500</td><td class="credit">Ventes +500</td></tr>
+      <tr><td>Tu paies 200 € de loyer</td><td class="debit">Charges loyer +200</td><td class="credit">Banque −200</td></tr>
+      <tr><td>Tu achètes du matériel 1 000 €</td><td class="debit">Matériel +1 000</td><td class="credit">Banque −1 000</td></tr>
+    </table>
+    <div class="info-box tip"><strong>Règle d'or :</strong> Total débits = Total crédits. Toujours.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🎮 Mini exercice — Débit ou Crédit ?</div>
+    <p class="text-sm mb-12">Pour chaque opération, choisis si le compte bancaire est débité ou crédité.</p>
+    <div id="dcExercise"></div>
+  </div>
+
+  <div class="flex-between mt-24">
+    <button class="btn btn-outline" onclick="goTo('concepts')">← Précédent</button>
+    <button class="btn btn-primary" onclick="markDone('debitcredit'); goTo('ecritures')">Suivant →</button>
+  </div>
+</div>
+
+<!-- ========== ÉCRITURES COMPTABLES ========== -->
+<div class="section" id="sec-ecritures">
+  <h1 class="section-title">Écritures comptables simplifiées</h1>
+  <p class="section-subtitle">Les opérations les plus courantes, expliquées simplement.</p>
+  <div id="ecritureCards"></div>
+  <div class="flex-between mt-24">
+    <button class="btn btn-outline" onclick="goTo('debitcredit')">← Précédent</button>
+    <button class="btn btn-primary" onclick="markDone('ecritures'); goTo('quiz')">Suivant →</button>
+  </div>
+</div>
+
+<!-- ========== QUIZ ========== -->
+<div class="section" id="sec-quiz">
+  <h1 class="section-title">Quiz</h1>
+  <p class="section-subtitle">Teste tes connaissances avec 20 questions progressives.</p>
+  <div id="quizContainer"></div>
+</div>
+
+<!-- ========== CAS PRATIQUES ========== -->
+<div class="section" id="sec-cas">
+  <h1 class="section-title">Cas pratiques</h1>
+  <p class="section-subtitle">Mets-toi en situation réelle et choisis la bonne logique comptable.</p>
+  <div id="casContainer"></div>
+  <div class="flex-between mt-24">
+    <button class="btn btn-outline" onclick="goTo('quiz')">← Précédent</button>
+    <button class="btn btn-primary" onclick="markDone('cas'); goTo('revision')">Module terminé ✓</button>
+  </div>
+</div>
+
+<!-- ========== RÉVISION RAPIDE ========== -->
+<div class="section" id="sec-revision">
+  <h1 class="section-title">Révision rapide</h1>
+  <p class="section-subtitle">Clique sur la carte pour révéler la réponse. Navigue avec les boutons.</p>
+  <div id="flashcardArea"></div>
+  <div class="flex-between mt-16" id="flashNav" style="max-width:400px; margin:0 auto;"></div>
+  <div class="mt-24" style="text-align:center">
+    <button class="btn btn-primary btn-sm" onclick="markDone('revision')">Marquer comme terminé ✓</button>
+  </div>
+</div>
+
+<!-- ========== SIMULATEUR ========== -->
+<div class="section" id="sec-simulateur">
+  <h1 class="section-title">Simulateur d'opérations</h1>
+  <p class="section-subtitle">Visualise l'impact d'une opération sur la trésorerie, le résultat et le bilan.</p>
+
+  <div class="card">
+    <div class="card-title">Choisis une opération</div>
+    <div id="simButtons" class="mt-16" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+  </div>
+
+  <div class="card" id="simResult" style="display:none;">
+    <div class="card-title" id="simTitle"></div>
+    <p id="simExplanation" class="text-sm mb-12"></p>
+    <div class="sim-row">
+      <div class="sim-box"><div class="sim-label">Trésorerie</div><div class="sim-val" id="simTreso">0 €</div></div>
+      <div class="sim-box"><div class="sim-label">Résultat</div><div class="sim-val" id="simResultat">0 €</div></div>
+      <div class="sim-box"><div class="sim-label">Bilan (Actif net)</div><div class="sim-val" id="simBilan">0 €</div></div>
+    </div>
+    <table class="ecriture-table mt-16" id="simEcriture"></table>
+  </div>
+
+  <div class="mt-24" style="text-align:center">
+    <button class="btn btn-primary btn-sm" onclick="markDone('simulateur')">Marquer comme terminé ✓</button>
+  </div>
+</div>
+
+<!-- ========== GLOSSAIRE ========== -->
+<div class="section" id="sec-glossaire">
+  <h1 class="section-title">Glossaire</h1>
+  <p class="section-subtitle">Tous les termes comptables essentiels, de A à Z.</p>
+  <input type="text" class="glossary-search" placeholder="🔍 Rechercher un terme…" id="glossarySearch" oninput="filterGlossary()">
+  <div id="glossaryList"></div>
+  <div class="mt-24" style="text-align:center">
+    <button class="btn btn-primary btn-sm" onclick="markDone('glossaire')">Marquer comme terminé ✓</button>
+  </div>
+</div>
+
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="footer">
+  ComptaCoach — Application pédagogique · Aucune donnée envoyée · Tout reste en local
+</footer>
+
+<!-- ===================== JAVASCRIPT ===================== -->
+<script>
+/* ============================== DATA ============================== */
+
+const CONCEPTS = [
+  { title:"Produits", icon:"📈", def:"Tout ce qui génère du revenu pour l'entreprise : ventes de biens, prestations de service, subventions…", example:"Tu vends 10 abonnements à 90 € → 900 € de produits.", error:"Confondre produit et encaissement. Un produit est comptabilisé dès la facture émise, même si le client n'a pas encore payé." },
+  { title:"Charges", icon:"📉", def:"Tout ce que l'entreprise dépense pour fonctionner : loyer, salaires, matières premières, assurances…", example:"Tu paies 1 200 € de loyer mensuel → c'est une charge.", error:"Oublier qu'un achat d'immobilisation (ex : machine) n'est PAS une charge mais un investissement amorti dans le temps." },
+  { title:"Actif", icon:"🏢", def:"Ce que l'entreprise possède : bâtiments, machines, stocks, argent en banque, créances clients…", example:"Ton local, tes équipements de CrossFit, ton solde bancaire = actif.", error:"Penser que l'actif c'est seulement le cash. Les créances (argent que tes clients te doivent) sont aussi de l'actif." },
+  { title:"Passif", icon:"📋", def:"Ce que l'entreprise doit : dettes fournisseurs, emprunts bancaires, capital des associés…", example:"Un prêt de 50 000 € à la banque = passif.", error:"Oublier que le capital social fait partie du passif. Le passif n'est pas que des « dettes négatives »." },
+  { title:"Trésorerie", icon:"💳", def:"L'argent réellement disponible sur les comptes bancaires et en caisse à un instant T.", example:"Tu as 8 500 € sur ton compte pro → c'est ta trésorerie.", error:"Confondre trésorerie et bénéfice. Tu peux avoir un bénéfice de 20 000 € mais seulement 2 000 € en banque." },
+  { title:"Créances", icon:"📨", def:"L'argent que tes clients te doivent mais ne t'ont pas encore payé.", example:"Tu as facturé 3 000 € à un client, il paie dans 30 jours → créance de 3 000 €.", error:"Considérer une créance comme de l'argent en banque. Tant que le client n'a pas payé, c'est virtuel." },
+  { title:"Dettes", icon:"📩", def:"L'argent que tu dois à tes fournisseurs, ta banque, l'État…", example:"Tu as reçu une facture fournisseur de 800 € pas encore réglée → dette fournisseur.", error:"Ne pas distinguer dettes court terme (fournisseurs) et dettes long terme (emprunt)." },
+  { title:"Amortissements", icon:"⏳", def:"Répartition du coût d'un investissement sur sa durée de vie. Au lieu de compter 10 000 € en charge d'un coup, tu en passes 2 000 € par an pendant 5 ans.", example:"Tu achètes un rack à 5 000 €, amorti sur 5 ans → 1 000 €/an de charge d'amortissement.", error:"Confondre amortissement et remboursement d'emprunt. L'amortissement est comptable, le remboursement est un flux de trésorerie." },
+  { title:"TVA", icon:"🏛️", def:"Taxe sur la Valeur Ajoutée. Tu la collectes sur tes ventes et tu la déduis sur tes achats. La différence est reversée à l'État.", example:"Tu factures 1 200 € TTC (1 000 € HT + 200 € TVA collectée). Tu achètes 600 € TTC (500 € HT + 100 € TVA déductible). Tu reverses 100 € à l'État.", error:"Compter la TVA comme du chiffre d'affaires. La TVA collectée ne t'appartient pas, c'est un transit." }
+];
+
+const ECRITURES = [
+  { title:"Achat de matériel (1 200 € TTC)", desc:"Tu achètes un rack d'haltères pour ta salle.", comptes:"Matériel (débit) + TVA déductible (débit) / Banque (crédit)", table:[["Matériel (215)","1 000 €",""],["TVA déductible (44566)","200 €",""],["Banque (512)","","1 200 €"]] },
+  { title:"Vente à un client (600 € TTC)", desc:"Un membre paie son abonnement trimestriel.", comptes:"Banque (débit) / Ventes (crédit) + TVA collectée (crédit)", table:[["Banque (512)","600 €",""],["Ventes (706)","","500 €"],["TVA collectée (44571)","","100 €"]] },
+  { title:"Paiement du loyer (1 500 €)", desc:"Tu paies le loyer mensuel de ta salle.", comptes:"Charges de loyer (débit) / Banque (crédit)", table:[["Loyer (613)","1 500 €",""],["Banque (512)","","1 500 €"]] },
+  { title:"Remboursement d'un prêt (800 € dont 50 € d'intérêts)", desc:"Mensualité de ton emprunt bancaire.", comptes:"Emprunt (débit) + Intérêts (débit) / Banque (crédit)", table:[["Emprunt (164)","750 €",""],["Intérêts (661)","50 €",""],["Banque (512)","","800 €"]] },
+  { title:"Achat de petit matériel avec TVA (360 € TTC)", desc:"Tu achètes des élastiques et accessoires.", comptes:"Petit matériel (débit) + TVA déductible (débit) / Banque (crédit)", table:[["Petit matériel (606)","300 €",""],["TVA déductible (44566)","60 €",""],["Banque (512)","","360 €"]] }
+];
+
+const QUIZ = [
+  { q:"Que représente le chiffre d'affaires ?", opts:["Le bénéfice de l'entreprise","Le total des ventes facturées","L'argent en banque","Les charges déduites"], correct:1, expl:"Le CA = total des ventes facturées, avant déduction des charges.", level:"facile" },
+  { q:"Quelle est la formule du bénéfice ?", opts:["CA + Charges","CA − Charges","Actif − Passif","Trésorerie − Dettes"], correct:1, expl:"Bénéfice = Chiffre d'affaires − Charges.", level:"facile" },
+  { q:"La TVA collectée est celle que…", opts:["Tu paies à tes fournisseurs","Tu fais payer à tes clients","Tu gardes pour toi","Tu déduis de tes charges"], correct:1, expl:"La TVA collectée est celle que tu factures à tes clients pour le compte de l'État.", level:"facile" },
+  { q:"Le bilan est…", opts:["Un film de l'année","Une photo à un instant T","Un relevé bancaire","Un budget prévisionnel"], correct:1, expl:"Le bilan est une photo du patrimoine de l'entreprise à une date donnée.", level:"facile" },
+  { q:"Un client te doit 2 000 € non encore payés. C'est…", opts:["Une dette","Une charge","Une créance","Un produit"], correct:2, expl:"C'est une créance : de l'argent que ton client te doit.", level:"facile" },
+  { q:"Tu achètes une machine à 10 000 €. En comptabilité, c'est…", opts:["Une charge immédiate de 10 000 €","Un investissement à amortir","Une dette fournisseur","Un produit"], correct:1, expl:"C'est un investissement (immobilisation) qui sera amorti sur plusieurs années.", level:"moyen" },
+  { q:"TVA à reverser = …", opts:["TVA collectée + TVA déductible","TVA collectée − TVA déductible","TVA déductible − TVA collectée","TVA collectée × 2"], correct:1, expl:"TVA à reverser = TVA collectée sur tes ventes − TVA déductible sur tes achats.", level:"moyen" },
+  { q:"Le capital social se trouve…", opts:["À l'actif","Au passif","Au compte de résultat","En trésorerie"], correct:1, expl:"Le capital est au passif du bilan : c'est ce que l'entreprise « doit » à ses associés.", level:"moyen" },
+  { q:"Tu factures 1 200 € TTC (TVA 20%). Le HT est de…", opts:["960 €","1 000 €","1 040 €","1 200 €"], correct:1, expl:"HT = TTC / 1,20 = 1 200 / 1,20 = 1 000 €.", level:"moyen" },
+  { q:"L'amortissement d'un bien, c'est…", opts:["Son remboursement bancaire","La répartition de son coût sur sa durée de vie","Sa revente","Sa dépréciation boursière"], correct:1, expl:"L'amortissement répartit le coût d'un investissement sur sa durée d'utilisation.", level:"moyen" },
+  { q:"En partie double, que doit-on toujours respecter ?", opts:["Débit > Crédit","Crédit > Débit","Débit = Crédit","Débit + Crédit = 0"], correct:2, expl:"Total des débits = Total des crédits. C'est la règle fondamentale.", level:"moyen" },
+  { q:"Quand tu paies un loyer, quel compte est débité ?", opts:["Banque","Ventes","Charges de loyer","Capital"], correct:2, expl:"Le compte de charges « Loyer » est débité (la charge augmente), la banque est créditée.", level:"moyen" },
+  { q:"Le compte de résultat montre…", opts:["Le patrimoine à une date","Les flux de trésorerie","Les produits et charges sur une période","Les dettes de l'entreprise"], correct:2, expl:"Le compte de résultat résume les produits (revenus) et charges sur un exercice.", level:"moyen" },
+  { q:"Une facture impayée de ton fournisseur est…", opts:["Une créance","Un produit","Une dette fournisseur","Un amortissement"], correct:2, expl:"C'est une dette fournisseur : tu dois de l'argent à ton fournisseur.", level:"moyen" },
+  { q:"La trésorerie peut être négative si…", opts:["L'entreprise fait du bénéfice","Le compte bancaire est à découvert","Les charges sont élevées","Le CA augmente"], correct:1, expl:"Oui, si le compte est à découvert, la trésorerie est négative.", level:"avancé" },
+  { q:"Un amortissement de 2 000 €/an affecte…", opts:["Uniquement la trésorerie","Uniquement le résultat","Le résultat ET le bilan","Rien, c'est virtuel"], correct:2, expl:"L'amortissement réduit le résultat (charge) et diminue la valeur de l'actif au bilan.", level:"avancé" },
+  { q:"Tu encaisses 5 000 € d'avance d'un client. C'est…", opts:["Un produit immédiat","Une dette (avance reçue)","Une créance","Un investissement"], correct:1, expl:"C'est une dette envers le client : tu as reçu l'argent mais pas encore livré la prestation.", level:"avancé" },
+  { q:"Le résultat net se retrouve…", opts:["Seulement au compte de résultat","Seulement au bilan","Au compte de résultat ET au bilan","Nulle part, c'est un calcul"], correct:2, expl:"Le résultat net figure en bas du compte de résultat et au passif du bilan (capitaux propres).", level:"avancé" },
+  { q:"Quelle écriture pour un achat de 600 € TTC (TVA 20%) ?", opts:["Débit Banque 600, Crédit Achats 600","Débit Achats 500 + TVA 100, Crédit Banque 600","Débit Banque 500 + TVA 100, Crédit Achats 600","Débit Achats 600, Crédit TVA 100 + Banque 500"], correct:1, expl:"On débite les achats (500 HT) + TVA déductible (100), et on crédite la banque (600).", level:"avancé" },
+  { q:"Quel document est obligatoire pour toute entreprise ?", opts:["Le business plan","Le bilan et le compte de résultat","Le tableau de bord","Le prévisionnel"], correct:1, expl:"Le bilan et le compte de résultat sont les documents comptables obligatoires (comptes annuels).", level:"avancé" }
+];
+
+const CAS_PRATIQUES = [
+  { scenario:"Tu encaisses 1 000 € d'un client qui paie son abonnement.", question:"Quel est l'impact sur tes comptes ?", opts:["Banque +1 000 (débit) / Ventes +1 000 (crédit)","Charges +1 000 (débit) / Banque −1 000 (crédit)","Banque +1 000 (débit) / Dettes +1 000 (crédit)"], correct:0, expl:"L'argent entre en banque (débit) et tu enregistres un produit de vente (crédit). Ta trésorerie augmente et ton résultat aussi." },
+  { scenario:"Tu paies 200 € de loyer par virement.", question:"Quels comptes sont impactés ?", opts:["Banque +200 / Loyer +200","Loyer +200 (débit) / Banque −200 (crédit)","Loyer −200 / Capital −200"], correct:1, expl:"La charge de loyer augmente (débit du compte 613), la banque diminue (crédit du compte 512). Ton résultat baisse de 200 € et ta trésorerie aussi." },
+  { scenario:"Tu achètes un ordinateur à 1 200 € TTC (TVA 20%).", question:"Comment enregistrer cette opération ?",  opts:["Charges 1 200 € (débit) / Banque 1 200 € (crédit)","Matériel 1 000 € + TVA 200 € (débit) / Banque 1 200 € (crédit)","Matériel 1 200 € (débit) / Fournisseur 1 200 € (crédit)"], correct:1, expl:"C'est un investissement : on débite le matériel pour 1 000 € HT + la TVA déductible pour 200 €, et on crédite la banque de 1 200 €. Ce n'est pas une charge directe !" },
+  { scenario:"Un membre te paie 3 mois d'avance soit 270 €.", question:"Comment comptabiliser cette avance ?", opts:["Ventes 270 € immédiatement","Banque 270 € (débit) / Produits constatés d'avance 270 € (crédit)","Créances 270 € (débit) / Capital 270 € (crédit)"], correct:1, expl:"Tu encaisses l'argent (banque au débit) mais le produit n'est pas encore « gagné ». Tu crées un produit constaté d'avance (dette temporaire au crédit) que tu reconnaîtras mois par mois." },
+  { scenario:"Tu reçois une facture fournisseur de 500 € que tu paieras le mois prochain.", question:"Que fais-tu comptablement aujourd'hui ?", opts:["Rien, on attend le paiement","Charges 500 € (débit) / Fournisseur 500 € (crédit)","Banque 500 € (débit) / Charges 500 € (crédit)"], correct:1, expl:"Tu enregistres la charge immédiatement (débit) et la dette fournisseur (crédit). La trésorerie n'est pas impactée maintenant — elle le sera au moment du paiement." }
+];
+
+const DC_EXERCISES = [
+  { op:"Tu encaisses 800 € d'un client", answer:"debit", expl:"L'argent entre sur ton compte → la banque est débitée (elle augmente)." },
+  { op:"Tu paies 350 € d'électricité", answer:"credit", expl:"L'argent sort de ton compte → la banque est créditée (elle diminue)." },
+  { op:"Tu reçois un virement de 1 500 € pour une prestation", answer:"debit", expl:"Entrée d'argent → la banque est débitée." },
+  { op:"Tu rembourses 600 € de mensualité d'emprunt", answer:"credit", expl:"Sortie d'argent → la banque est créditée." },
+  { op:"Un client te verse 2 000 € d'avance", answer:"debit", expl:"L'argent entre en banque → débit du compte bancaire." }
+];
+
+const SIM_OPS = [
+  { label:"Vente encaissée 1 000 €", treso:1000, resultat:1000, bilan:1000, expl:"L'argent entre en banque (+tréso), c'est un produit (+résultat), l'actif net augmente (+bilan).", ecriture:[["Banque","1 000 €",""],["Ventes","","1 000 €"]] },
+  { label:"Loyer payé 800 €", treso:-800, resultat:-800, bilan:-800, expl:"L'argent sort (−tréso), c'est une charge (−résultat), l'actif net diminue (−bilan).", ecriture:[["Loyer","800 €",""],["Banque","","800 €"]] },
+  { label:"Achat machine 5 000 €", treso:-5000, resultat:0, bilan:0, expl:"L'argent sort (−tréso) mais tu acquiers un actif de même valeur. Pas d'impact sur le résultat (pas une charge). Le bilan reste équilibré.", ecriture:[["Matériel","5 000 €",""],["Banque","","5 000 €"]] },
+  { label:"Emprunt reçu 10 000 €", treso:10000, resultat:0, bilan:0, expl:"L'argent entre (+tréso) mais tu as une dette équivalente. Résultat inchangé. Bilan : actif et passif augmentent de 10 000 €.", ecriture:[["Banque","10 000 €",""],["Emprunt","","10 000 €"]] },
+  { label:"Facture client 2 000 € non payée", treso:0, resultat:2000, bilan:2000, expl:"Pas d'argent reçu (tréso inchangée) mais le produit est comptabilisé (+résultat). L'actif augmente via la créance (+bilan).", ecriture:[["Créances clients","2 000 €",""],["Ventes","","2 000 €"]] },
+  { label:"Amortissement annuel 1 000 €", treso:0, resultat:-1000, bilan:-1000, expl:"Pas de mouvement d'argent (tréso inchangée). Charge d'amortissement (−résultat). La valeur de l'actif diminue (−bilan).", ecriture:[["Dotation amortissement","1 000 €",""],["Amortissement matériel","","1 000 €"]] }
+];
+
+const FLASHCARDS = [
+  { q:"Qu'est-ce que le chiffre d'affaires ?", a:"Le total des ventes facturées par l'entreprise sur une période." },
+  { q:"Bénéfice = ?", a:"Chiffre d'affaires − Charges" },
+  { q:"Que montre le bilan ?", a:"Une photo du patrimoine : ce que l'entreprise possède (actif) et doit (passif)." },
+  { q:"TVA à reverser = ?", a:"TVA collectée − TVA déductible" },
+  { q:"Qu'est-ce qu'une créance ?", a:"De l'argent qu'un client te doit mais ne t'a pas encore versé." },
+  { q:"Débit = ?", a:"Ce qui augmente un compte d'actif ou de charge." },
+  { q:"Crédit = ?", a:"Ce qui augmente un compte de passif ou de produit." },
+  { q:"Qu'est-ce qu'un amortissement ?", a:"La répartition du coût d'un investissement sur sa durée de vie." },
+  { q:"Règle d'or de la partie double ?", a:"Total débits = Total crédits. Toujours." },
+  { q:"Où se trouve le capital social ?", a:"Au passif du bilan, dans les capitaux propres." },
+  { q:"Trésorerie = bénéfice ?", a:"Non ! La trésorerie, c'est l'argent réellement en banque. On peut être rentable mais à découvert." },
+  { q:"Produit constaté d'avance = ?", a:"Un revenu encaissé mais pas encore « gagné » (prestation non encore réalisée)." }
+];
+
+const GLOSSARY = [
+  { term:"Actif", def:"Ensemble de ce que possède l'entreprise (biens, créances, trésorerie)." },
+  { term:"Amortissement", def:"Répartition comptable du coût d'un investissement sur sa durée d'utilisation." },
+  { term:"Balance", def:"Document listant tous les comptes avec leurs soldes débiteurs et créditeurs." },
+  { term:"Bénéfice", def:"Résultat positif : les produits dépassent les charges." },
+  { term:"Bilan", def:"Document comptable montrant le patrimoine de l'entreprise à une date (actif / passif)." },
+  { term:"Capital social", def:"Apports des associés au moment de la création ou lors d'augmentations de capital." },
+  { term:"Charges", def:"Dépenses nécessaires au fonctionnement de l'entreprise." },
+  { term:"Chiffre d'affaires", def:"Total des ventes (biens ou services) facturées sur une période." },
+  { term:"Compte de résultat", def:"Document montrant les produits et charges sur un exercice, aboutissant au résultat net." },
+  { term:"Créance", def:"Somme due à l'entreprise par un tiers (client, État…)." },
+  { term:"Crédit", def:"Colonne droite d'un compte. Augmente les comptes de passif et de produit." },
+  { term:"Débit", def:"Colonne gauche d'un compte. Augmente les comptes d'actif et de charge." },
+  { term:"Dette", def:"Somme que l'entreprise doit à un tiers (fournisseur, banque, État…)." },
+  { term:"Dotation", def:"Écriture comptable constatant un amortissement ou une provision." },
+  { term:"Exercice comptable", def:"Période (généralement 12 mois) sur laquelle les comptes sont arrêtés." },
+  { term:"Fournisseur", def:"Personne ou entreprise qui vend des biens ou services à l'entreprise." },
+  { term:"Grand livre", def:"Registre reprenant tous les mouvements de chaque compte." },
+  { term:"HT (Hors Taxes)", def:"Montant avant application de la TVA." },
+  { term:"Immobilisation", def:"Bien durable acquis pour être utilisé sur plusieurs exercices (machine, véhicule…)." },
+  { term:"Journal", def:"Registre chronologique de toutes les écritures comptables." },
+  { term:"Lettrage", def:"Rapprochement entre une facture et son paiement pour vérifier la cohérence." },
+  { term:"Liquidités", def:"Argent immédiatement disponible (caisse + banque)." },
+  { term:"Marge", def:"Différence entre le prix de vente et le coût de revient d'un produit ou service." },
+  { term:"Passif", def:"Ensemble de ce que doit l'entreprise (dettes, capitaux propres)." },
+  { term:"Perte", def:"Résultat négatif : les charges dépassent les produits." },
+  { term:"Plan comptable", def:"Liste officielle et normalisée de tous les comptes utilisables en comptabilité française." },
+  { term:"Produits", def:"Revenus générés par l'activité de l'entreprise (ventes, prestations…)." },
+  { term:"Provision", def:"Somme mise de côté pour couvrir un risque ou une charge probable future." },
+  { term:"Résultat net", def:"Bénéfice ou perte après déduction de toutes les charges, y compris l'impôt." },
+  { term:"Solde", def:"Différence entre le total des débits et le total des crédits d'un compte." },
+  { term:"TTC (Toutes Taxes Comprises)", def:"Montant incluant la TVA." },
+  { term:"Trésorerie", def:"Argent réellement disponible sur les comptes bancaires et en caisse." },
+  { term:"TVA", def:"Taxe sur la Valeur Ajoutée, collectée sur les ventes et déduite sur les achats." }
+];
+
+const NOTIONS_DU_JOUR = [
+  "Le chiffre d'affaires n'est pas le bénéfice ! CA − Charges = Résultat. Beaucoup d'entrepreneurs confondent les deux.",
+  "Une créance, c'est de l'argent que ton client te doit. Tant qu'il n'a pas payé, ce n'est pas de la trésorerie.",
+  "L'amortissement permet de lisser le coût d'un gros achat. Un rack à 5 000 € amorti sur 5 ans = 1 000 €/an de charge.",
+  "TVA à reverser = TVA collectée − TVA déductible. La TVA n'est jamais ton argent, tu la gères pour l'État.",
+  "Le bilan doit toujours être équilibré : Actif = Passif. Si ce n'est pas le cas, il y a une erreur.",
+  "Tu peux avoir un bénéfice de 50 000 € et une trésorerie de 200 €. Rentabilité ≠ cash disponible.",
+  "En partie double, chaque opération touche au minimum 2 comptes. Total Débits = Total Crédits, toujours."
+];
+
+const MODULES = [
+  { id:"bases", icon:"📖", label:"Les bases" },
+  { id:"concepts", icon:"💡", label:"Grands concepts" },
+  { id:"debitcredit", icon:"⚖️", label:"Débit / Crédit" },
+  { id:"ecritures", icon:"✍️", label:"Écritures" },
+  { id:"quiz", icon:"❓", label:"Quiz" },
+  { id:"cas", icon:"🎯", label:"Cas pratiques" },
+  { id:"revision", icon:"🔁", label:"Révision" },
+  { id:"simulateur", icon:"📊", label:"Simulateur" },
+  { id:"glossaire", icon:"📚", label:"Glossaire" }
+];
+
+/* ============================== STATE ============================== */
+let state = JSON.parse(localStorage.getItem('comptacoach') || '{}');
+if (!state.done) state.done = {};
+if (!state.quizScore) state.quizScore = null;
+function saveState() { localStorage.setItem('comptacoach', JSON.stringify(state)); }
+
+/* ============================== NAV ============================== */
+function goTo(section) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('sec-' + section);
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.toggle('active', n.dataset.section === section);
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // close sidebar on mobile
+  if (window.innerWidth <= 768) {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('show');
+  }
+}
+
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => goTo(item.dataset.section));
+});
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+
+/* ============================== PROGRESS ============================== */
+function markDone(id) {
+  state.done[id] = true;
+  saveState();
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = MODULES.length;
+  const done = MODULES.filter(m => state.done[m.id]).length;
+  const pct = Math.round(done / total * 100);
+  document.getElementById('globalProgressFill').style.width = pct + '%';
+  document.getElementById('globalProgressPct').textContent = pct + ' %';
+  document.getElementById('statProgress').textContent = pct + '%';
+  document.getElementById('statModules').textContent = done + '/' + total;
+  document.getElementById('statQuiz').textContent = state.quizScore !== null ? state.quizScore + '/20' : '—';
+
+  // Nav done marks
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (state.done[n.dataset.section]) n.classList.add('done');
+    else n.classList.remove('done');
+  });
+}
+
+function resetProgress() {
+  if (confirm('Réinitialiser toute ta progression ?')) {
+    localStorage.removeItem('comptacoach');
+    state = { done: {}, quizScore: null };
+    updateProgress();
+    renderDashModules();
+    location.reload();
+  }
+}
+
+/* ============================== RENDER FUNCTIONS ============================== */
+
+// Dashboard modules
+function renderDashModules() {
+  const c = document.getElementById('dashModules');
+  c.innerHTML = MODULES.map(m => `
+    <div class="dash-module ${state.done[m.id] ? 'completed' : ''}" onclick="goTo('${m.id}')">
+      <div class="dm-icon">${m.icon}</div>
+      <div class="dm-label">${m.label}</div>
+    </div>
+  `).join('');
+}
+
+// Notion du jour
+function renderNotionDuJour() {
+  const day = new Date().getDay();
+  document.getElementById('notionDuJour').textContent = NOTIONS_DU_JOUR[day % NOTIONS_DU_JOUR.length];
+}
+
+// Concepts
+function renderConcepts() {
+  const c = document.getElementById('conceptCards');
+  c.innerHTML = CONCEPTS.map(concept => `
+    <div class="card">
+      <div class="card-icon">${concept.icon}</div>
+      <div class="card-title">${concept.title}</div>
+      <p>${concept.def}</p>
+      <div class="info-box tip"><strong>Exemple :</strong> ${concept.example}</div>
+      <div class="info-box error"><strong>Erreur fréquente :</strong> ${concept.error}</div>
+    </div>
+  `).join('');
+}
+
+// Ecritures
+function renderEcritures() {
+  const c = document.getElementById('ecritureCards');
+  c.innerHTML = ECRITURES.map(e => `
+    <div class="card">
+      <div class="card-title">📝 ${e.title}</div>
+      <p class="text-sm">${e.desc}</p>
+      <p class="text-sm text-muted mt-16"><strong>Comptes :</strong> ${e.comptes}</p>
+      <table class="ecriture-table mt-16">
+        <tr><th>Compte</th><th>Débit</th><th>Crédit</th></tr>
+        ${e.table.map(r => `<tr><td>${r[0]}</td><td class="debit">${r[1]}</td><td class="credit">${r[2]}</td></tr>`).join('')}
+      </table>
+    </div>
+  `).join('');
+}
+
+// DC Exercise
+function renderDCExercise() {
+  const c = document.getElementById('dcExercise');
+  c.innerHTML = DC_EXERCISES.map((ex, i) => `
+    <div class="card" id="dc-${i}" style="padding:16px; margin-bottom:12px;">
+      <p style="font-weight:600; margin-bottom:10px;">${ex.op}</p>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-outline btn-sm" onclick="checkDC(${i},'debit')">Débit</button>
+        <button class="btn btn-outline btn-sm" onclick="checkDC(${i},'credit')">Crédit</button>
+      </div>
+      <div id="dc-fb-${i}" style="margin-top:8px;"></div>
+    </div>
+  `).join('');
+}
+
+function checkDC(i, answer) {
+  const ex = DC_EXERCISES[i];
+  const fb = document.getElementById('dc-fb-' + i);
+  if (answer === ex.answer) {
+    fb.innerHTML = `<div class="info-box tip">✅ Correct ! ${ex.expl}</div>`;
+  } else {
+    fb.innerHTML = `<div class="info-box error">❌ Raté. ${ex.expl}</div>`;
+  }
+}
+
+// Quiz
+let quizIdx = 0, quizScore = 0, quizAnswered = false;
+
+function renderQuiz() {
+  quizIdx = 0; quizScore = 0;
+  showQuizQuestion();
+}
+
+function showQuizQuestion() {
+  quizAnswered = false;
+  if (quizIdx >= QUIZ.length) {
+    state.quizScore = quizScore;
+    state.done['quiz'] = true;
+    saveState(); updateProgress();
+    document.getElementById('quizContainer').innerHTML = `
+      <div class="quiz-score">
+        <div class="big">${quizScore} / ${QUIZ.length}</div>
+        <p style="margin-top:12px; color:var(--text-muted);">
+          ${quizScore >= 16 ? 'Excellent ! Tu maîtrises les bases.' : quizScore >= 10 ? 'Pas mal ! Revois les modules pour progresser.' : 'Continue d\'apprendre, tu vas y arriver !'}
+        </p>
+        <button class="btn btn-primary mt-24" onclick="renderQuiz()">Recommencer le quiz</button>
+      </div>
+    `;
+    return;
+  }
+  const q = QUIZ[quizIdx];
+  const levelTag = q.level === 'facile' ? '<span class="tag green">Facile</span>' : q.level === 'moyen' ? '<span class="tag yellow">Moyen</span>' : '<span class="tag red">Avancé</span>';
+  document.getElementById('quizContainer').innerHTML = `
+    <div class="card">
+      <div class="quiz-counter flex-between">
+        <span>Question ${quizIdx + 1} / ${QUIZ.length}</span>
+        ${levelTag}
+      </div>
+      <p style="font-weight:600; font-size:1.05rem; margin:16px 0;">${q.q}</p>
+      <div id="quizOpts">
+        ${q.opts.map((o, i) => `<button class="quiz-option" onclick="answerQuiz(${i})">${o}</button>`).join('')}
+      </div>
+      <div id="quizFeedback"></div>
+    </div>
+    <div style="text-align:right; margin-top:12px;">
+      <button class="btn btn-primary" id="quizNext" style="display:none" onclick="quizIdx++; showQuizQuestion();">Question suivante →</button>
+    </div>
+  `;
+}
+
+function answerQuiz(idx) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const q = QUIZ[quizIdx];
+  const btns = document.querySelectorAll('#quizOpts .quiz-option');
+  btns.forEach((b, i) => {
+    if (i === q.correct) b.classList.add('correct');
+    else if (i === idx) b.classList.add('wrong');
+  });
+  if (idx === q.correct) quizScore++;
+  document.getElementById('quizFeedback').innerHTML = `
+    <div class="quiz-explanation">${idx === q.correct ? '✅ Bonne réponse !' : '❌ Mauvaise réponse.'} ${q.expl}</div>
+  `;
+  document.getElementById('quizNext').style.display = 'inline-flex';
+}
+
+// Cas pratiques
+function renderCas() {
+  const c = document.getElementById('casContainer');
+  c.innerHTML = CAS_PRATIQUES.map((cas, i) => `
+    <div class="card">
+      <div class="card-title">📋 Situation ${i + 1}</div>
+      <p style="font-style:italic; margin-bottom:8px;">"${cas.scenario}"</p>
+      <p style="font-weight:600; margin-bottom:12px;">${cas.question}</p>
+      <div id="cas-opts-${i}">
+        ${cas.opts.map((o, j) => `<button class="quiz-option" onclick="answerCas(${i},${j})">${o}</button>`).join('')}
+      </div>
+      <div id="cas-fb-${i}"></div>
+    </div>
+  `).join('');
+}
+
+function answerCas(i, j) {
+  const cas = CAS_PRATIQUES[i];
+  const btns = document.querySelectorAll(`#cas-opts-${i} .quiz-option`);
+  if (btns[0].classList.contains('correct') || btns[0].classList.contains('wrong')) return;
+  btns.forEach((b, k) => {
+    if (k === cas.correct) b.classList.add('correct');
+    else if (k === j) b.classList.add('wrong');
+  });
+  document.getElementById('cas-fb-' + i).innerHTML = `
+    <div class="quiz-explanation">${j === cas.correct ? '✅ Bravo !' : '❌ Pas tout à fait.'} ${cas.expl}</div>
+  `;
+}
+
+// Flashcards
+let fcIdx = 0;
+function renderFlashcards() {
+  showFlashcard();
+}
+function showFlashcard() {
+  const fc = FLASHCARDS[fcIdx];
+  document.getElementById('flashcardArea').innerHTML = `
+    <div class="flashcard" id="fc" onclick="this.classList.toggle('flipped')">
+      <div class="flashcard-inner">
+        <div class="flashcard-front">
+          <div class="flashcard-label">Question ${fcIdx + 1}/${FLASHCARDS.length}</div>
+          <div class="flashcard-text">${fc.q}</div>
+          <div style="font-size:.72rem; color:var(--text-muted); margin-top:12px;">Clique pour retourner</div>
+        </div>
+        <div class="flashcard-back">
+          <div class="flashcard-label">Réponse</div>
+          <div class="flashcard-text">${fc.a}</div>
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('flashNav').innerHTML = `
+    <button class="btn btn-outline btn-sm" ${fcIdx === 0 ? 'disabled style="opacity:.4"' : ''} onclick="fcIdx--; showFlashcard()">← Précédente</button>
+    <span class="text-sm text-muted">${fcIdx + 1} / ${FLASHCARDS.length}</span>
+    <button class="btn btn-outline btn-sm" ${fcIdx === FLASHCARDS.length - 1 ? 'disabled style="opacity:.4"' : ''} onclick="fcIdx++; showFlashcard()">Suivante →</button>
+  `;
+}
+
+// Simulator
+function renderSimulator() {
+  const c = document.getElementById('simButtons');
+  c.innerHTML = SIM_OPS.map((op, i) => `
+    <button class="btn btn-outline btn-sm" onclick="showSim(${i})">${op.label}</button>
+  `).join('');
+}
+
+function showSim(i) {
+  const op = SIM_OPS[i];
+  document.getElementById('simResult').style.display = 'block';
+  document.getElementById('simTitle').textContent = op.label;
+  document.getElementById('simExplanation').textContent = op.expl;
+
+  const fmt = (v) => (v >= 0 ? '+' : '') + v.toLocaleString('fr-FR') + ' €';
+  const cls = (v) => v >= 0 ? 'pos' : 'neg';
+  document.getElementById('simTreso').textContent = fmt(op.treso);
+  document.getElementById('simTreso').className = 'sim-val ' + cls(op.treso);
+  document.getElementById('simResultat').textContent = fmt(op.resultat);
+  document.getElementById('simResultat').className = 'sim-val ' + cls(op.resultat);
+  document.getElementById('simBilan').textContent = fmt(op.bilan);
+  document.getElementById('simBilan').className = 'sim-val ' + cls(op.bilan);
+
+  document.getElementById('simEcriture').innerHTML = `
+    <tr><th>Compte</th><th>Débit</th><th>Crédit</th></tr>
+    ${op.ecriture.map(r => `<tr><td>${r[0]}</td><td class="debit">${r[1]}</td><td class="credit">${r[2]}</td></tr>`).join('')}
+  `;
+}
+
+// Glossary
+function renderGlossary() {
+  showGlossary(GLOSSARY);
+}
+function showGlossary(items) {
+  document.getElementById('glossaryList').innerHTML = items.map(g => `
+    <div class="glossary-item">
+      <div class="glossary-term">${g.term}</div>
+      <div class="glossary-def">${g.def}</div>
+    </div>
+  `).join('');
+}
+function filterGlossary() {
+  const q = document.getElementById('glossarySearch').value.toLowerCase();
+  const filtered = GLOSSARY.filter(g => g.term.toLowerCase().includes(q) || g.def.toLowerCase().includes(q));
+  showGlossary(filtered);
+}
+
+/* ============================== INIT ============================== */
+function init() {
+  renderDashModules();
+  renderNotionDuJour();
+  renderConcepts();
+  renderEcritures();
+  renderDCExercise();
+  renderQuiz();
+  renderCas();
+  renderFlashcards();
+  renderSimulator();
+  renderGlossary();
+  updateProgress();
+}
+
+init();
+</script>
+</body>
+</html>
